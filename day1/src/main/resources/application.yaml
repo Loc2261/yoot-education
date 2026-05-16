@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: day1
+  profiles:
+    active: ${APP_PROFILE:dev}
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/yoedu_demo?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
+    username: root
+    password:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  sql:
+    init:
+      mode: never
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.hibernate.SQL: INFO
+app:
+  jwt:
+    issuer: ${YOEDU_JWT_ISSUER:yoedu-demo}
+    secret: ${YOEDU_JWT_SECRET:yoedu-demo-secret-key-12345678901234567890}
+    access-token-ttl-minutes: ${YOEDU_JWT_ACCESS_TOKEN_TTL_MINUTES:480}
+    refresh-token-ttl-minutes: ${YOEDU_JWT_REFRESH_TOKEN_TTL_MINUTES:1440}
