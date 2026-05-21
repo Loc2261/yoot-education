@@ -33,4 +33,8 @@ public class CourseServiceImpl implements CourseService {
     public void deleteById(Long id) {
         courseRepository.deleteById(id);
     }
+    @Override
+    public List<Course> findByCourseActive() {
+        return courseRepository.findByCourseActive();
+    }
 }

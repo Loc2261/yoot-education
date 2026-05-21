@@ -1,13 +1,10 @@
 package com.yoot.day1.services;
-
-import com.yoot.day1.dto.auth.AuthResponse;
-import com.yoot.day1.dto.auth.LoginRequest;
-
-import com.yoot.day1.models.entity.User;
-import com.yoot.day1.repositorys.UserRepository;
-import org.springframework.transaction.annotation.Transactional;
+import com.yoot.day1.dto.auth.*;
 
 public interface AuthService {
-    @Transactional
-    AuthResponse login(LoginRequest rq);
+
+    AuthResponse login(LoginRequest request);
+    AuthResponse refresh(RefreshTokenRequest request);
+    void changePassword(String username, ChangePasswordRequest request);
+    CurrentUserResponse me(String username);
 }

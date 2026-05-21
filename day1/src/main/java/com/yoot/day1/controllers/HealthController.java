@@ -18,5 +18,6 @@ public class HealthController {
         return ApiResponse.success(request.message());
     }
 
-    public record EchoRequest(@NotBlank(message="message must not be blank")String message){}
+    public record EchoRequest(@NotBlank(message = "message must not be blank") String message) {
+    }
 }

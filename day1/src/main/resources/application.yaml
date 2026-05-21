@@ -27,7 +27,7 @@ logging:
     org.hibernate.SQL: INFO
 app:
   jwt:
-    issuer: ${YOEDU_JWT_ISSUER:yoedu-demo}
-    secret: ${YOEDU_JWT_SECRET:yoedu-demo-secret-key-12345678901234567890}
-    access-token-ttl-minutes: ${YOEDU_JWT_ACCESS_TOKEN_TTL_MINUTES:480}
-    refresh-token-ttl-minutes: ${YOEDU_JWT_REFRESH_TOKEN_TTL_MINUTES:1440}
+    issuer: yoedu-demo
+    secret: yoedu-demo-secret-key-12345678901234567890
+    access-token-ttl-minutes: 480
+    refresh-token-ttl-days: 7
