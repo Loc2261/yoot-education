@@ -21,7 +21,7 @@ public class User extends AuditableEntity {
     @Column(length = 20)
     private String phone;
 
-    @Column(length = 20)
+    @Column(length = 100)
     private String email;
 
     @Enumerated(EnumType.STRING)

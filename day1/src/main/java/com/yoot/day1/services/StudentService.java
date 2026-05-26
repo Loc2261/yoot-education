@@ -1,5 +1,6 @@
 package com.yoot.day1.services;
 
+import com.yoot.day1.common.exception.NotFoundException;
 import com.yoot.day1.dto.student.StudentResponse;
 import com.yoot.day1.dto.student.StudentUpsertRequest;
 import com.yoot.day1.models.entity.Student;
@@ -18,4 +19,6 @@ public interface StudentService {
     StudentResponse update(Long id, StudentUpsertRequest req);
 
     void delete(Long id);
+    Student getStudent(Long id) ;
+    Student getStudentForParent(Long studentId, Long parentId);
 }
