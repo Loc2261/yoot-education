@@ -91,6 +91,11 @@ import java.util.Optional;
             throw new NotFoundException("Course not exists");
         }
     }
+    @Transactional(readOnly = true)
+    public CourseClass getCourseClass(Long id) throws NotFoundException {
+        return courseClassRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Course class not found: " + id));
+    }
     @Override
     public void delete(Long id) {
         courseClassRepository.deleteById(id);

@@ -15,64 +15,64 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
-public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private static final String AUTHORIZATION_HEADER = "Authorization";
-    private static final String BEARER_PREFIX = "Bearer ";
 
-    private final JwtService jwtService;
+    public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
-        this.jwtService = jwtService;
-    }
+        private static final String AUTHORIZATION_HEADER = "Authorization";
+        private static final String BEARER_PREFIX = "Bearer ";
 
-    @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
-        String authHeader = request.getHeader(AUTHORIZATION_HEADER);
+        private final JwtService jwtService;
 
-        if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
-            filterChain.doFilter(request, response);
-            return;
+        public JwtAuthenticationFilter(JwtService jwtService) {
+            this.jwtService = jwtService;
         }
 
-        String token = authHeader.substring(BEARER_PREFIX.length());
+        @Override
+        protected void doFilterInternal(HttpServletRequest request,
+                                        HttpServletResponse response,
+                                        FilterChain filterChain) throws ServletException, IOException {
+            String authHeader = request.getHeader(AUTHORIZATION_HEADER);
 
-        try {
-            if (!jwtService.isAccessToken(token)) {
-                writeUnauthorizedResponse(response, "Invalid access token");
+            if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
+                filterChain.doFilter(request, response);
                 return;
             }
 
-            String username = jwtService.extractUsername(token);
-            List<SimpleGrantedAuthority> authorities = jwtService.extractRoles(token).stream()
-                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                    .toList();
+            String token = authHeader.substring(BEARER_PREFIX.length());
 
-            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(username, null,
-                    authorities);
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-        } catch (JwtException | IllegalArgumentException ex) {
-            SecurityContextHolder.clearContext();
-            writeUnauthorizedResponse(response, "Token is invalid or expired");
-            return;
+            try {
+                if (!jwtService.isAccessToken(token)) {
+                    writeUnauthorizedResponse(response, "Invalid access token");
+                    return;
+                }
+
+                String username = jwtService.extractUsername(token);
+                List<SimpleGrantedAuthority> authorities = jwtService.extractRoles(token).stream()
+                        .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                        .toList();
+
+                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(username, null,
+                        authorities);
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+            } catch (JwtException | IllegalArgumentException ex) {
+                SecurityContextHolder.clearContext();
+                writeUnauthorizedResponse(response, "Token is invalid or expired");
+                return;
+            }
+
+            filterChain.doFilter(request, response);
         }
 
-        filterChain.doFilter(request, response);
+        private void writeUnauthorizedResponse(HttpServletResponse response, String message) throws IOException {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.setCharacterEncoding("UTF-8");
+            response.getWriter().write("{\"success\":false,\"message\":\"" + escapeJson(message)
+                    + "\",\"data\":null,\"timestamp\":null}");
+        }
+
+        private String escapeJson(String value) {
+            return value.replace("\\", "\\\\").replace("\"", "\\\"");
+        }
     }
-
-    private void writeUnauthorizedResponse(HttpServletResponse response, String message) throws IOException {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.setCharacterEncoding("UTF-8");
-        response.getWriter().write("{\"success\":false,\"message\":\"" + escapeJson(message)
-                + "\",\"data\":null,\"timestamp\":null}");
-    }
-
-    private String escapeJson(String value) {
-        return value.replace("\\", "\\\\").replace("\"", "\\\"");
-    }
-}
-
-

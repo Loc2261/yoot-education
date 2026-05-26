@@ -1,6 +1,7 @@
 package com.yoot.day1.dto.CourseClass;
 
 import com.yoot.day1.models.ClassStatus;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record CourseClassResponse(
@@ -13,8 +14,8 @@ public record CourseClassResponse(
         String mainTeacherName,
         String assistantTeacherName,
 
-        LocalDateTime startDate,
-        LocalDateTime endDate,
+        LocalDate startDate,
+        LocalDate endDate,
         int maxStudents,
         double tuitionFee,
         ClassStatus status

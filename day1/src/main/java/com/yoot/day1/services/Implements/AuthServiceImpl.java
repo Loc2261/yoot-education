@@ -197,4 +197,5 @@ public class AuthServiceImpl implements AuthService {
                 user.getParent() != null ? user.getParent().getId() : null,
                 user.getTeacher() != null ? user.getTeacher().getId() : null);
     }
+
 }

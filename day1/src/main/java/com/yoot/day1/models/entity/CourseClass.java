@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 import org.springframework.web.bind.support.SessionStatus;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -38,12 +39,12 @@ public class CourseClass extends AuditableEntity{
     @JoinColumn(name = "assistant_teacher_id",columnDefinition = "varchar(20)",nullable = false)
     private Teacher assistantTeacher;
 
-    private LocalDateTime start_date;
-    private LocalDateTime end_date;
+    private LocalDate start_date;
+    private LocalDate end_date;
     private int max_students;
 
-    @Column(columnDefinition = "decimal",precision = 12,scale = 2)
-    private double tuition_fee;
+    @Column(name = "tuition_fee")
+    private float tuition_fee;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

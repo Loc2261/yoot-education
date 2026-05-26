@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 @Repository
 public interface CourseRepository extends JpaRepository<Course,Long> {
-    @Query("SELECT o From Course o Where o.active = 1")
-List<Course> findByCourseActive();
+    @Query("SELECT o FROM Course o WHERE o.isActive = true")
+    List<Course> findByCourseActive();
 
 }
