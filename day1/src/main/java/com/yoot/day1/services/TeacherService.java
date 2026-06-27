@@ -1,20 +1,21 @@
 package com.yoot.day1.services;
 
-import com.yoot.day1.models.entity.Teacher;
+import com.yoot.day1.dto.teacher.TeacherResponse;
+import com.yoot.day1.dto.teacher.TeacherUpsertRequest;
 
 
 import java.util.List;
 import java.util.Optional;
 
 public interface TeacherService {
-    List<Teacher> findAll();
+    List<TeacherResponse> findAll();
 
-    Teacher getTeacherById(Long id);
+    Optional<TeacherResponse> findById(Long id);
 
-    Teacher saveTeacher(Teacher teacher);
+    TeacherResponse create(TeacherUpsertRequest req);
 
-    void deleteTeacher(Teacher teacher);
+    TeacherResponse update(Long id, TeacherUpsertRequest req);
 
-    Teacher updateTeacher(Teacher teacher);
+    void delete(Long id);
 
 }

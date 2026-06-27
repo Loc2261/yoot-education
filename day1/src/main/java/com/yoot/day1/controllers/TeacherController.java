@@ -1,7 +1,10 @@
 package com.yoot.day1.controllers;
 
-import com.yoot.day1.models.entity.Teacher;
-import com.yoot.day1.repositorys.TeacherRepository;
+import com.yoot.day1.common.ApiResponse;
+import com.yoot.day1.dto.teacher.TeacherResponse;
+import com.yoot.day1.dto.teacher.TeacherUpsertRequest;
+import com.yoot.day1.services.TeacherService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,41 +16,42 @@ import java.util.List;
 @RequestMapping("/api/teachers")
 @RequiredArgsConstructor
 public class TeacherController {
-    public final TeacherRepository teacherRepository;
+    private final TeacherService teacherService;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'ACADEMIC_STAFF', 'CASHIER')")
-    public ResponseEntity<List<Teacher>> getAllTeachers() {
-        List<Teacher> teachers = teacherRepository.findAll();
+    public ResponseEntity<List<TeacherResponse>> getAllTeachers() {
+        List<TeacherResponse> teachers = teacherService.findAll();
         return ResponseEntity.ok(teachers);
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'ACADEMIC_STAFF', 'CASHIER')")
-    public ResponseEntity<Teacher> getById(@PathVariable Long id) {
-        return teacherRepository.findById(id)
+    public ResponseEntity<TeacherResponse> getById(@PathVariable Long id) {
+        return teacherService.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/{id}")
+    @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Teacher> create(@RequestBody Teacher teacher) {
-        Teacher savedTeacher = teacherRepository.save(teacher);
-        return ResponseEntity.ok(savedTeacher);
+    public ApiResponse<TeacherResponse> create(@Valid @RequestBody TeacherUpsertRequest request) {
+        return ApiResponse.success("Teacher created", teacherService.create(request));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Teacher> update(@RequestBody Teacher teacher) {
-        Teacher savedTeacher = teacherRepository.save(teacher);
-        return ResponseEntity.ok(savedTeacher);
+    public ResponseEntity<TeacherResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody TeacherUpsertRequest request
+    ) {
+        return ResponseEntity.ok(teacherService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Teacher> delete(@RequestBody Teacher teacher) {
-        teacherRepository.delete(teacher);
-        return ResponseEntity.ok(teacher);
+    public ResponseEntity<?> delete(@PathVariable Long id) {
+        teacherService.delete(id);
+        return ResponseEntity.ok(ApiResponse.success(id));
     }
 }

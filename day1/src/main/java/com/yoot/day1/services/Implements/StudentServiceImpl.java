@@ -98,4 +98,10 @@ public class StudentServiceImpl implements StudentService {
         return studentRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Student not found: " + id));
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Student> findByParentId(Long parentId) {
+        return studentRepository.findByParentId(parentId);
+    }
 }

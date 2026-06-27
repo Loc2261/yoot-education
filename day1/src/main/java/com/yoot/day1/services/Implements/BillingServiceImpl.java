@@ -2,24 +2,26 @@ package com.yoot.day1.services.Implements;
 
 import com.yoot.day1.common.exception.BadRequestException;
 import com.yoot.day1.common.exception.NotFoundException;
-import com.yoot.day1.dto.Invoice.InvoiceCreateRequest;
-import com.yoot.day1.dto.Invoice.InvoiceResponse;
+import com.yoot.day1.dto.Billing.InvoiceCreateRequest;
+import com.yoot.day1.dto.Billing.InvoiceResponse;
+import com.yoot.day1.dto.Billing.PaymentCreateRequest;
+import com.yoot.day1.dto.Billing.PaymentResponse;
 import com.yoot.day1.models.DiscountType;
 import com.yoot.day1.models.InvoiceStatus;
+import com.yoot.day1.models.entity.Payment;
 import com.yoot.day1.models.entity.Promotion;
 import com.yoot.day1.models.entity.TuitionInvoice;
 import com.yoot.day1.models.entity.User;
+import com.yoot.day1.repositorys.PaymentRepository;
 import com.yoot.day1.repositorys.PromotionRepository;
 import com.yoot.day1.repositorys.TuitionInvoiceRepository;
-import com.yoot.day1.services.AuthService;
-import com.yoot.day1.services.BillingService;
-import com.yoot.day1.services.CourseClassService;
-import com.yoot.day1.services.StudentService;
+import com.yoot.day1.services.*;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -32,6 +34,8 @@ public class BillingServiceImpl implements BillingService {
     private final CourseClassService courseClassService;
     private final AuthService authService;
     private final ModelMapper mapper;
+    private final PaymentRepository paymentRepository;
+    private final EnrollmentService enrollmentService;
 
     @Transactional
     public InvoiceResponse createInvoice(InvoiceCreateRequest request) throws NotFoundException {
@@ -43,8 +47,8 @@ public class BillingServiceImpl implements BillingService {
 
         float originalAmount = request.getOriginalAmount() != 0
                 ? request.getOriginalAmount()
-                : (float) invoice.getCourseClass().getTuition_fee();;
-        invoice.setOriginalAmount(originalAmount);
+                : (float) invoice.getCourseClass().getTuition_fee();
+        invoice.setOriginalAmount(BigDecimal.valueOf(originalAmount));
 
         Promotion promotion = null;
         float discountAmount = 0;
@@ -56,10 +60,10 @@ public class BillingServiceImpl implements BillingService {
 
         float finalAmount = originalAmount - discountAmount;
         invoice.setPromotion(promotion);
-        invoice.setDiscountAmount(discountAmount);
-        invoice.setFinalAmount(finalAmount);
-        invoice.setAmountPaid(0);
-        invoice.setBalanceAmount(finalAmount);
+        invoice.setDiscountAmount(BigDecimal.valueOf(discountAmount));
+        invoice.setFinalAmount(BigDecimal.valueOf(finalAmount));
+        invoice.setAmountPaid(BigDecimal.ZERO);
+        invoice.setBalanceAmount(BigDecimal.valueOf(finalAmount));
         invoice.setStatus(finalAmount == 0 ? InvoiceStatus.PAID : InvoiceStatus.UNPAID);
         invoice.setDueDate(request.getDueDate());
         invoice.setNote(request.getNote());
@@ -81,7 +85,6 @@ public class BillingServiceImpl implements BillingService {
         }
         return promotion.getDiscountValue();
     }
-
     private InvoiceResponse toInvoiceResponse(TuitionInvoice item) {
         InvoiceResponse result = mapper.map(item, InvoiceResponse.class);
         result.setStudentId(item.getStudent().getId());
@@ -96,4 +99,56 @@ public class BillingServiceImpl implements BillingService {
         return result;
     }
 
+    @Transactional
+    public PaymentResponse createPayment(PaymentCreateRequest request, String username) throws NotFoundException, BadRequestException {
+        TuitionInvoice invoice = tuitionInvoiceRepository.findById(request.getInvoiceId()).orElseThrow(() -> new NotFoundException("Invoice not found: " + request.getInvoiceId()));
+        if (request.getPaidAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BadRequestException("Paid amount must be greater than 0");
+        }
+
+        User cashier = authService.findActiveUserByUsername(username);
+        Payment payment = new Payment();
+        payment.setInvoice(invoice);
+        payment.setPaymentCode(request.getPaymentCode());
+        payment.setPaidAmount(request.getPaidAmount());
+        payment.setPaymentMethod(request.getPaymentMethod());
+        payment.setPaidAt(request.getPaidAt());
+        payment.setCashierUser(cashier);
+        payment.setNote(request.getNote());
+        Payment savedPayment = paymentRepository.save(payment);
+
+        BigDecimal newAmountPaid = invoice.getAmountPaid().add(request.getPaidAmount());
+        BigDecimal balance = invoice.getFinalAmount().subtract(newAmountPaid);
+        invoice.setAmountPaid(newAmountPaid);
+        invoice.setBalanceAmount(balance);
+        invoice.setStatus(calculateInvoiceStatus(balance, newAmountPaid));
+        tuitionInvoiceRepository.save(invoice);
+
+        return toPaymentResponse(savedPayment);
+    }
+
+    private InvoiceStatus calculateInvoiceStatus(BigDecimal balance, BigDecimal amountPaid) {
+        if (balance.compareTo(BigDecimal.ZERO) < 0) {
+            return InvoiceStatus.OVERPAID;
+        }
+        if (balance.compareTo(BigDecimal.ZERO) == 0) {
+            return InvoiceStatus.PAID;
+        }
+        if (amountPaid.compareTo(BigDecimal.ZERO) > 0) {
+            return InvoiceStatus.PARTIAL;
+        }
+        return InvoiceStatus.UNPAID;
+    }
+
+    private PaymentResponse toPaymentResponse(Payment item) {
+        PaymentResponse response  = mapper.map(item, PaymentResponse.class);
+        response.setInvoiceId(item.getInvoice().getId());
+        response.setInvoiceCode(item.getInvoice().getInvoiceCode());
+        response.setPaymentMethod(item.getPaymentMethod().toString());
+        if (item.getCashierUser() != null) {
+            response.setCashierUserId(item.getCashierUser().getId());
+            response.setCashierUsername(item.getCashierUser().getUsername());
+        }
+        return response;
+    }
 }

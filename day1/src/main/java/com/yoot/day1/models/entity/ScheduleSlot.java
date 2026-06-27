@@ -19,7 +19,7 @@ public class ScheduleSlot extends AuditableEntity {
     private LocalTime start_time;
     private LocalTime end_time;
 
-    @Column(columnDefinition = "varchar(255")
+    @Column(length = 255)
     private String note;
 
 }

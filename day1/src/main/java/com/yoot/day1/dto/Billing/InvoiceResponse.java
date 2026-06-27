@@ -1,4 +1,4 @@
-package com.yoot.day1.dto.Invoice;
+package com.yoot.day1.dto.Billing;
 
 import lombok.Data;
 

@@ -1,8 +1,10 @@
 package com.yoot.day1.controllers;
 
 import com.yoot.day1.common.ApiResponse;
+import com.yoot.day1.common.exception.NotFoundException;
 import com.yoot.day1.models.entity.Parent;
 import com.yoot.day1.repositorys.ParentRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,26 +32,30 @@ public class ParentController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/{id}")
+    @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Parent>> create(@RequestBody Parent parent) {
+    public ResponseEntity<ApiResponse<Parent>> create(@Valid @RequestBody Parent parent) {
         return ResponseEntity.ok(ApiResponse.success(parentRepository.save(parent)));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Parent>> update(Parent parent) {
-        try {
-            return ResponseEntity.ok(ApiResponse.success(parentRepository.save(parent)));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<ApiResponse<Parent>> update(@PathVariable Long id, @Valid @RequestBody Parent parent) {
+        Parent existing = parentRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Parent not found: " + id));
+        existing.setFull_name(parent.getFull_name());
+        existing.setAddress(parent.getAddress());
+        existing.setEmail(parent.getEmail());
+        existing.setPhone(parent.getPhone());
+        return ResponseEntity.ok(ApiResponse.success(parentRepository.save(existing)));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Parent>> delete(Parent parent) {
-        parentRepository.delete(parent);
-        return ResponseEntity.ok(ApiResponse.success(parent));
+    public ResponseEntity<ApiResponse<Long>> delete(@PathVariable Long id) {
+        Parent existing = parentRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Parent not found: " + id));
+        parentRepository.delete(existing);
+        return ResponseEntity.ok(ApiResponse.success(id));
     }
 }
