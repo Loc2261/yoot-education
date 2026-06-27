@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Getter
@@ -29,19 +30,19 @@ public class TuitionInvoice extends AuditableEntity {
     private LocalDate billingMonth;
 
     @Column(name = "original_amount", nullable = false)
-    private float originalAmount;
+    private BigDecimal originalAmount;
 
     @Column(name = "discount_amount", nullable = false)
-    private float discountAmount = 0;
+    private BigDecimal discountAmount = BigDecimal.ZERO;
 
     @Column(name = "final_amount", nullable = false)
-    private float finalAmount;
+    private BigDecimal finalAmount;
 
     @Column(name = "amount_paid", nullable = false)
-    private float amountPaid;
+    private BigDecimal amountPaid;
 
     @Column(name = "balance_amount", nullable = false)
-    private float balanceAmount;
+    private BigDecimal balanceAmount;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

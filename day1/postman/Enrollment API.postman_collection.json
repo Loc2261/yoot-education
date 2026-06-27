@@ -1,0 +1,101 @@
+{
+  "info": {
+    "name": "Yoot Enrollment API",
+    "description": "Packed Postman collection for Enrollment endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "studentId",
+      "value": "1"
+    },
+    {
+      "key": "courseClassId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create Enrollment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": {{studentId}},\n  \"courseClassId\": {{courseClassId}},\n  \"enrolledAt\": \"2026-06-01\",\n  \"status\": \"ACTIVE\",\n  \"note\": \"Created from Postman\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/enrollments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "enrollments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "List Enrollments By Class",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/enrollments/class/{{courseClassId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "enrollments",
+            "class",
+            "{{courseClassId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "List Enrollments By Student",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/enrollments/student/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "enrollments",
+            "student",
+            "{{studentId}}"
+          ]
+        }
+      }
+    }
+  ]
+}

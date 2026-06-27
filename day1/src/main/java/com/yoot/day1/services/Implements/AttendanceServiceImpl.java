@@ -12,6 +12,7 @@ import com.yoot.day1.models.entity.*;
 import com.yoot.day1.repositorys.*;
 import com.yoot.day1.services.AttendanceService;
 import com.yoot.day1.services.AuthService;
+import com.yoot.day1.services.EmailNotificationService;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -30,6 +31,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final StudentRepository studentRepository;
     private final CourseClassRepository courseClassRepository;
     private final AuthService authService;
+    private final EmailNotificationService emailNotificationService;
     private final ModelMapper mapper;
     @Override
     @Transactional
@@ -79,6 +81,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             notification.setRelatedEntityType("attendance");
             notification.setRelatedEntityId(saved.getId());
             notificationRepository.save(notification);
+            emailNotificationService.sendAbsenceNotification(saved.getStudent().getParent(), saved);
         }
         return toResponse(saved);
     }

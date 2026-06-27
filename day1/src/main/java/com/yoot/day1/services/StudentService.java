@@ -5,7 +5,6 @@ import com.yoot.day1.dto.student.StudentResponse;
 import com.yoot.day1.dto.student.StudentUpsertRequest;
 import com.yoot.day1.models.entity.Student;
 
-import javax.swing.text.html.Option;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,4 +20,7 @@ public interface StudentService {
     void delete(Long id);
     Student getStudent(Long id) ;
     Student getStudentForParent(Long studentId, Long parentId);
+    List<Student> findByParentId(Long parentId);
+
+
 }

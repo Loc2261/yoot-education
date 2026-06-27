@@ -7,7 +7,6 @@ import com.yoot.day1.models.entity.CourseClass;
 import com.yoot.day1.repositorys.*;
 import com.yoot.day1.services.CourseClassService;
 import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,13 +27,32 @@ import java.util.Optional;
 
     private final RoomRepository roomRepository;
 
-    private final ModelMapper mapper;
-
     CourseClassResponse toCourseClassResponse(CourseClass cc) {
-        return mapper.map(cc, CourseClassResponse.class);
+        return new CourseClassResponse(
+                cc.getId(),
+                cc.getClass_code(),
+                cc.getName(),
+                cc.getCourse() != null ? cc.getCourse().getName() : null,
+                cc.getRoom() != null ? cc.getRoom().getName() : null,
+                cc.getSlot() != null ? cc.getSlot().getSlot_code() : null,
+                cc.getMainTeacher() != null ? cc.getMainTeacher().getFull_name() : null,
+                cc.getAssistantTeacher() != null ? cc.getAssistantTeacher().getFull_name() : null,
+                cc.getStart_date(),
+                cc.getEnd_date(),
+                cc.getMax_students(),
+                cc.getTuition_fee(),
+                cc.getStatus()
+        );
     }
 
     CourseClass copyToCourseClass(CourseClassUpsertRequest req, CourseClass cc) {
+        cc.setClass_code(req.getClassCode());
+        cc.setName(req.getName());
+        cc.setStart_date(req.getStartDate());
+        cc.setEnd_date(req.getEndDate());
+        cc.setMax_students(req.getMaxStudents());
+        cc.setTuition_fee(req.getTuitionFee().floatValue());
+        cc.setStatus(req.getStatus());
 
         if (req.getCourseId() != null) {
             courseRepository.findById(req.getCourseId()).ifPresent(cc::setCourse);
@@ -54,6 +72,8 @@ import java.util.Optional;
 
         if (req.getAssistantTeacherId() != null) {
             teacherRepository.findById(req.getAssistantTeacherId()).ifPresent(cc::setAssistantTeacher);
+        } else {
+            cc.setAssistantTeacher(null);
         }
 
         return cc;
@@ -71,7 +91,7 @@ import java.util.Optional;
     }
     @Override
     public CourseClassResponse create(CourseClassUpsertRequest req) {
-        CourseClass cc = mapper.map(req, CourseClass.class);
+        CourseClass cc = new CourseClass();
         copyToCourseClass(req, cc);
 
         CourseClass result = courseClassRepository.save(cc);
